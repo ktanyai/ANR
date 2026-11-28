@@ -1,0 +1,55 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Generate app assets
+        continue-on-error: true
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#0F1012' --iconBackgroundColorDark '#0F1012' --splashBackgroundColor '#0F1012' --splashBackgroundColorDark '#0F1012'
+      - name: Sync Capacitor
+        run: npx cap sync android
+      - name: Set build version
+        run: |
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk pohudenie.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pohudenie-apk
+          path: pohudenie.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Похудение 1.0.${{ github.run_number }}
+          files: pohudenie.apk
+          body: |
+            Download pohudenie.apk and install it on Android.
+            This is a debug build signed with the runner's temporary key.

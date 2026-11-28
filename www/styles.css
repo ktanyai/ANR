@@ -151,3 +151,9 @@ nav button.orb.on{outline:3px solid var(--white);outline-offset:2px}
 .empty{padding:20px;text-align:center;color:var(--text-3);font-size:14px}
 a{color:var(--lime)}
 
+
+
+/* PWA install control */
+.pwa-install{position:fixed;top:calc(var(--safe-top) + 12px);right:14px;z-index:30;display:none;align-items:center;gap:7px;height:38px;padding:0 13px;border:1px solid #4b6425;border-radius:22px;background:rgba(178,238,55,.96);color:#0F1012;font-size:12px;font-weight:700;box-shadow:0 6px 22px rgba(0,0,0,.24)}
+.pwa-install.show{display:inline-flex}
+.pwa-install svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

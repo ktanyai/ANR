@@ -1,0 +1,10 @@
+{
+  "appId": "app.pohudenie.tracker",
+  "appName": "Похудение",
+  "webDir": "www",
+  "backgroundColor": "#0F1012",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "disable",
+    "allowMixedContent": false
+  }
+}

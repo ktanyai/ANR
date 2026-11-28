@@ -22,11 +22,19 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Restore Inter fonts
+        run: |
+          mkdir -p www/fonts
+          for weight in 400 500 600 700; do
+            cp "node_modules/@fontsource/inter/files/inter-cyrillic-${weight}-normal.woff2" "www/fonts/inter-cyrillic-${weight}-normal.woff2"
+            cp "node_modules/@fontsource/inter/files/inter-latin-${weight}-normal.woff2" "www/fonts/inter-latin-${weight}-normal.woff2"
+          done
+      - name: Generate app icons and splash screens
+        run: |
+          npm run generate:assets
+          npx @capacitor/assets generate --android --iconBackgroundColor '#0F1012' --iconBackgroundColorDark '#0F1012' --splashBackgroundColor '#0F1012' --splashBackgroundColorDark '#0F1012'
       - name: Add Android platform
         run: npx cap add android
-      - name: Generate app assets
-        continue-on-error: true
-        run: npx @capacitor/assets generate --android --iconBackgroundColor '#0F1012' --iconBackgroundColorDark '#0F1012' --splashBackgroundColor '#0F1012' --splashBackgroundColorDark '#0F1012'
       - name: Sync Capacitor
         run: npx cap sync android
       - name: Set build version
@@ -40,6 +48,23 @@ jobs:
           ./gradlew assembleDebug --no-daemon
           cd ..
           cp android/app/build/outputs/apk/debug/app-debug.apk pohudenie.apk
+      - name: Apply stable signing key when configured
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release-key.jks"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release-key.jks" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-alias "$ANDROID_KEY_ALIAS" --key-pass env:ANDROID_KEY_PASSWORD --out pohudenie-signed.apk pohudenie.apk
+          mv pohudenie-signed.apk pohudenie.apk
+          "$BT/apksigner" verify pohudenie.apk
+      - name: Verify APK package
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt" dump badging pohudenie.apk | grep -E "package: name='ru.ktanyai.pohudenie'"
       - uses: actions/upload-artifact@v4
         with:
           name: pohudenie-apk
@@ -51,5 +76,7 @@ jobs:
           name: Похудение 1.0.${{ github.run_number }}
           files: pohudenie.apk
           body: |
-            Download pohudenie.apk and install it on Android.
-            This is a debug build signed with the runner's temporary key.
+            Полная сборка Android-приложения из исходников репозитория.
+            Если это первая установка, установите APK обычным способом.
+            Без настроенного постоянного ключа подписи обновление может потребовать переустановки приложения; заранее экспортируйте резервную копию данных.
+

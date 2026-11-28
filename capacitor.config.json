@@ -1,5 +1,5 @@
 {
-  "appId": "app.pohudenie.tracker",
+  "appId": "ru.ktanyai.pohudenie",
   "appName": "Похудение",
   "webDir": "www",
   "backgroundColor": "#0F1012",
@@ -8,3 +8,4 @@
     "allowMixedContent": false
   }
 }
+

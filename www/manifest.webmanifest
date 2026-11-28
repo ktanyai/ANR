@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Похудение",
+  "short_name": "Похудение",
+  "description": "Планирование питания и отслеживание прогресса.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0F1012",
+  "theme_color": "#0F1012",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

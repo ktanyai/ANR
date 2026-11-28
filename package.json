@@ -3,14 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "description": "Приложение для планирования питания и отслеживания прогресса.",
+  "scripts": {
+    "generate:assets": "node scripts/generate-assets.mjs"
+  },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/app": "^7.0.0",
     "@capacitor/core": "^7.0.0",
-    "@capacitor/status-bar": "^7.0.0"
+    "@capacitor/status-bar": "^7.0.0",
+    "@fontsource/inter": "^5.2.8"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "sharp": "^0.32.6"
   }
 }
+
